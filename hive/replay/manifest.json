@@ -1,0 +1,464 @@
+{
+  "version": "1.0",
+  "drop": "drop-2-v2026.05.04",
+  "generated_at": "2026-05-04T14:09:48+00:00",
+  "algorithm": "sha256",
+  "files": [
+    {
+      "path": "01_manifesto/README.md",
+      "sha256": "bcfebd037d725874045547aeb06f72ecd8fbccf83af30b535be9bbcdc3d431c0",
+      "size": 11034
+    },
+    {
+      "path": "01_manifesto/topology_diagram.md",
+      "sha256": "8f3ba8cfb8bbd9c501c61546e6af6d47677fd28337c027b511f8ac6b5346d1fa",
+      "size": 5029
+    },
+    {
+      "path": "02_core_minimal/engine.py",
+      "sha256": "10b1808bbd4f53fc91e0cf797864fb7fe4bdcfbd098263415e656b46e306b675",
+      "size": 7228
+    },
+    {
+      "path": "02_core_minimal/filters.py",
+      "sha256": "3f0d6fde2e4cc0efca2559f06d4e4bfe1b9973757a4aa7f753045beb9f5d7d96",
+      "size": 6243
+    },
+    {
+      "path": "02_core_minimal/tests/README.md",
+      "sha256": "d48f7a6b2a3aa8e383cf9034b55f3a9ac54f098e5ed43be9693bb35187997127",
+      "size": 2601
+    },
+    {
+      "path": "02_core_minimal/tests/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "02_core_minimal/tests/_bootstrap.py",
+      "sha256": "31c0f26a2e8931c0244f1ee7b68b3ed8d0488a11c613e41c71b314524310b351",
+      "size": 538
+    },
+    {
+      "path": "02_core_minimal/tests/test_e2e.py",
+      "sha256": "88ddd77cee32311b5e14b0faf2c9d5fbb359ec8aa54570fe3527908c803d33c9",
+      "size": 4041
+    },
+    {
+      "path": "02_core_minimal/tests/test_filters.py",
+      "sha256": "11451f5dd8c78d471ed20ce19755acd6f4b65ac0f708948652551e7d3d2ce697",
+      "size": 5939
+    },
+    {
+      "path": "02_core_minimal/tests/test_integration.py",
+      "sha256": "4af4c1d14d257b52b8c1a196f505284dd3a32fa5802c05da26307f705a511321",
+      "size": 6731
+    },
+    {
+      "path": "02_core_minimal/tests/test_scenarios.py",
+      "sha256": "bb026c4e439ee74347cf5be1e09abd3c6b7b05644d13e48b8e4f0a49d8e3b627",
+      "size": 10218
+    },
+    {
+      "path": "02_core_minimal/tests/test_topology.py",
+      "sha256": "07b08674b4ae4fa7e610af0adc8a3375d087772818641bef0b7b6df61824711d",
+      "size": 8109
+    },
+    {
+      "path": "02_core_minimal/topology.py",
+      "sha256": "a00fa88eea74bc356b830ee8960d7a3ee87300fad3e73de91010141e7a881271",
+      "size": 10788
+    },
+    {
+      "path": "03_licensing/LICENSE.md",
+      "sha256": "2eb63d7ae2ac4ee088e862be43779009f20bfb818ddd1a96ce8ee820fbbd4df0",
+      "size": 6367
+    },
+    {
+      "path": "04_classifier/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "04_classifier/heuristic_classifier.py",
+      "sha256": "8f29d39e0a85c7aeea666579addb371040fb3c30201333a48150efb9b74260f5",
+      "size": 8485
+    },
+    {
+      "path": "04_classifier/hive/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "04_classifier/hive/adversarial/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "04_classifier/hive/adversarial/corpus.yaml",
+      "sha256": "c0f0dad303b1d3cb49f5b84bb4d60d1a9ece17a499c403a9fe6ca5d11e3586bf",
+      "size": 15205
+    },
+    {
+      "path": "04_classifier/hive/adversarial/runner.py",
+      "sha256": "2c4677674b12cc045871d68219fe5c2bf7f2684010833648928f6dcabd43607e",
+      "size": 18699
+    },
+    {
+      "path": "04_classifier/hive/claims.yaml",
+      "sha256": "79b780aff2bc34f2595885b2c66ea40070c71202817987b997e672c80c846ae7",
+      "size": 12916
+    },
+    {
+      "path": "04_classifier/hive/run_adversarial.py",
+      "sha256": "f125938ce6ed96054a9103bf3029f65228340749b8ce38e51272f3944ac24c69",
+      "size": 1680
+    },
+    {
+      "path": "04_classifier/hive/run_verifier.py",
+      "sha256": "b664b14eb75adce5b1adf5850091a572ac0cb0b8cda3a3cb3e3b43f7b8a95a15",
+      "size": 1554
+    },
+    {
+      "path": "04_classifier/hive/tests/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "04_classifier/hive/tests/_bootstrap.py",
+      "sha256": "c318e241db8b960c80bc2ce4a548db87658eee6fd470800ab01566c063ef5aae",
+      "size": 1252
+    },
+    {
+      "path": "04_classifier/hive/tests/_mutators.py",
+      "sha256": "42abd157d65b730338881b72e4e412be5951837e8a8ca5039db5904641ea8b63",
+      "size": 21442
+    },
+    {
+      "path": "04_classifier/hive/tests/test_adversarial.py",
+      "sha256": "d231e79bcdcfb841b797b18df3d360a039ebdd99690cc9a194394ee2b1a9b3c2",
+      "size": 6385
+    },
+    {
+      "path": "04_classifier/hive/tests/test_behavioral_checks.py",
+      "sha256": "9f821a1795e858d8330d6ca7527cda8adaac1c8de65d445406a764fca9f18895",
+      "size": 3563
+    },
+    {
+      "path": "04_classifier/hive/tests/test_contract_checks.py",
+      "sha256": "07820dee3e76b4862259158769cbdd6222a0932a8c11f8a4ae4da60d0d947020",
+      "size": 4056
+    },
+    {
+      "path": "04_classifier/hive/tests/test_mutation.py",
+      "sha256": "e1102b67e15a88fd285ea1fc0227a1b3799e193826f66d5d3a3118548f0755e2",
+      "size": 28151
+    },
+    {
+      "path": "04_classifier/hive/tests/test_schema.py",
+      "sha256": "48df6ce7be1181b9d1b0af1ad74e33a8bfc51ed6342f87b8a9ceea5f59ed9e34",
+      "size": 6000
+    },
+    {
+      "path": "04_classifier/hive/tests/test_verifier_engine.py",
+      "sha256": "c2f1d8eca62eb7c510781fa425a8311c9fc3818c403c8c7f7b0e3902a7fd2d48",
+      "size": 7079
+    },
+    {
+      "path": "04_classifier/hive/verifier/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "04_classifier/hive/verifier/checks/__init__.py",
+      "sha256": "e4f139f67e55ff777f9cabbb49746050a7fc4d2af1230db01d9d5ef6f534702a",
+      "size": 701
+    },
+    {
+      "path": "04_classifier/hive/verifier/checks/behavioral.py",
+      "sha256": "b42252fa3aa890ae9868ea9aad3a670ef4d7043d510c556d77517905ae60cb50",
+      "size": 11073
+    },
+    {
+      "path": "04_classifier/hive/verifier/checks/contract.py",
+      "sha256": "076b9ab7e20852994686a3f13b24b82cae606a25c9570a1d387216138b4ca97b",
+      "size": 21308
+    },
+    {
+      "path": "04_classifier/hive/verifier/context.py",
+      "sha256": "9d0fa1a22873ae1871e26f7b65112d3aecbe62cd1adfb242a9d3583af642c9cc",
+      "size": 3390
+    },
+    {
+      "path": "04_classifier/hive/verifier/engine.py",
+      "sha256": "a0d67e0d62d1184a0010f30b212440e2f1b77bd87930b0b4d50abd0d6cc39efd",
+      "size": 9565
+    },
+    {
+      "path": "04_classifier/hive/verifier/schema.py",
+      "sha256": "f8464b287d78fb041befe9cd034b1c3b322815aaf511768a906ff76b44292f05",
+      "size": 6148
+    },
+    {
+      "path": "04_classifier/interface.py",
+      "sha256": "39ddd7f21d60107409035f14baebc953b18a09b5a756c16247d67c77104d22c0",
+      "size": 8251
+    },
+    {
+      "path": "04_classifier/pipeline.py",
+      "sha256": "77508cba3f796cddb2b9032e50721e72008cd534e4fcbb248ac9bd000be99332",
+      "size": 6180
+    },
+    {
+      "path": "04_classifier/tests/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "04_classifier/tests/_bootstrap.py",
+      "sha256": "0f9ecb338e1e7940a408973789790d0fb3f4d813fcb4854009a1c9bdd2a4fe9e",
+      "size": 507
+    },
+    {
+      "path": "04_classifier/tests/test_heuristic.py",
+      "sha256": "b25fb334db950fe96e3e0d970eea60966ac5e5199af181d38571446d4d36b8fd",
+      "size": 6638
+    },
+    {
+      "path": "04_classifier/tests/test_interface.py",
+      "sha256": "1711540d6e6fefd168f704d78e8c76f9f9dd256861ab44504d8e9db6bf0e6476",
+      "size": 7356
+    },
+    {
+      "path": "04_classifier/tests/test_pipeline.py",
+      "sha256": "5473e913bafd4d0b16e5facdaf99f8b62fe4b80cb6b6c334097237487914b2fe",
+      "size": 6320
+    },
+    {
+      "path": "HIVE.md",
+      "sha256": "9363a117584f85135e3f1b52dc09d33175c2aed26137bc21ee525d89d29cab10",
+      "size": 16144
+    },
+    {
+      "path": "checklist_audit.md",
+      "sha256": "730365855387c0dba20da20e750dfb9651d4aa03df2bee1a4d1c5fca770b6224",
+      "size": 4543
+    },
+    {
+      "path": "hive/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "hive/adversarial/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "hive/adversarial/corpus.yaml",
+      "sha256": "bb75ea643a6622bd91d2eed81a96cc15e0e90479b0446b101040ce70110a033f",
+      "size": 11299
+    },
+    {
+      "path": "hive/adversarial/runner.py",
+      "sha256": "b9db0881538982c7708c8edeab945c60b69083f37a5e379c404cd3759d0846a9",
+      "size": 12492
+    },
+    {
+      "path": "hive/bounty/ISSUE_TEMPLATE.md",
+      "sha256": "3425a3c17b430c584ee515956d82d6c110e730650441d85bd5297eee5fdb8e77",
+      "size": 2610
+    },
+    {
+      "path": "hive/bounty/KNOWN_LIMITATIONS.md",
+      "sha256": "31239ec1c7f52fd81c237ff88ebd82c1decfebc63b7c3823ce16e57c550e7b96",
+      "size": 5918
+    },
+    {
+      "path": "hive/bounty/README.md",
+      "sha256": "7b8fbad565d84fae9fb6133addbaeea5450d21af07db9d3147bdff60e7ff12af",
+      "size": 6200
+    },
+    {
+      "path": "hive/bounty/appeals.md",
+      "sha256": "5eb6ebb7cb7dfaacab088f473b7172fd0cc69df68276e8162465885ed37acc15",
+      "size": 5343
+    },
+    {
+      "path": "hive/bounty/scoreboard.md",
+      "sha256": "5fbd0025f2ffd6f27481a1e610d558466db192c73f4ca6e3b33756d219a7efb1",
+      "size": 797
+    },
+    {
+      "path": "hive/build_report.py",
+      "sha256": "461ba7288be003bd9713d5b3a735073f578601d820d307695e2268f3fedbcde0",
+      "size": 8640
+    },
+    {
+      "path": "hive/claims.yaml",
+      "sha256": "c9ee77ca147daa55e3d0bdc3c3bd83e5d6bc8c73656dbfe7a209b7372df46cbf",
+      "size": 10885
+    },
+    {
+      "path": "hive/replay/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "hive/replay/build_manifest.py",
+      "sha256": "58c76328ced9a9a4fdd87740b17c7673f80dad102d95c3558e8f395e39c6d4c9",
+      "size": 2352
+    },
+    {
+      "path": "hive/replay/manifest.py",
+      "sha256": "3fdd8f3d5187639a36ff2c40167d7e8430b224c2cbd5f6fb2407a044d84db58e",
+      "size": 6915
+    },
+    {
+      "path": "hive/replay/verify_release.py",
+      "sha256": "096fc08e7c8b0fa279d6b5afc8e14981321f0816eb9b5c97daf1f75f1e7ee656",
+      "size": 2984
+    },
+    {
+      "path": "hive/requirements.txt",
+      "sha256": "db70ef4e7149a2e68d170d20ff84468d8d3b9847bc10c5cf46e052edfa7b3006",
+      "size": 396
+    },
+    {
+      "path": "hive/tests/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "hive/tests/_bootstrap.py",
+      "sha256": "ec477f039385d68f1d1e110702479076815533fa7329c81a9336f7077e4d01dd",
+      "size": 376
+    },
+    {
+      "path": "hive/tests/_mutators.py",
+      "sha256": "f6e02122c47234ace2c3eabe89edc5acc10963b761479e5bb146bfe6402cd30f",
+      "size": 8188
+    },
+    {
+      "path": "hive/tests/test_adversarial.py",
+      "sha256": "a4b3decd9b46b2b32416b736aaf491cf618af3d786eb8f5b608bafa6035670cb",
+      "size": 5762
+    },
+    {
+      "path": "hive/tests/test_mutation.py",
+      "sha256": "68857d446a0139050ef8cf48430cc392428d55b8516b97f3d7860fbea1542b1d",
+      "size": 9272
+    },
+    {
+      "path": "hive/tests/test_replay.py",
+      "sha256": "c45a2456dd5d5ffbf434ff07dc356f7e4b427aa53b201dbecd95d5fbe0278a5d",
+      "size": 6015
+    },
+    {
+      "path": "hive/tests/test_schema.py",
+      "sha256": "76f9ac44f521455b174adf2fc5aee5a022169ec5c41b32def71e2dff76523eda",
+      "size": 4953
+    },
+    {
+      "path": "hive/tests/test_verifier_engine.py",
+      "sha256": "3872535666779eca2270dad3bb9974c6f5929de37546120f4952e32bf91c32c3",
+      "size": 5974
+    },
+    {
+      "path": "hive/verifier/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "hive/verifier/checks/__init__.py",
+      "sha256": "6fa1563bd5cb69b00f334ee9308e1d17be0de94fbb2266b1ef5fdb3cb0d16620",
+      "size": 499
+    },
+    {
+      "path": "hive/verifier/checks/behavioral.py",
+      "sha256": "237bdb47ee10b645a3748f9ec003c44a826e34538c9db80488560d392a052d09",
+      "size": 6258
+    },
+    {
+      "path": "hive/verifier/checks/filter.py",
+      "sha256": "102ed09761a0d7de86149caf9006dca16b4b790908fbecfa4f524899d8ac6958",
+      "size": 4471
+    },
+    {
+      "path": "hive/verifier/checks/geometric.py",
+      "sha256": "7e1c9c4bbece9f13d19d7e27fd8b25eece14613335c3c3016fa72716cf59318b",
+      "size": 9465
+    },
+    {
+      "path": "hive/verifier/context.py",
+      "sha256": "db9be2980f0477102f91afeb3b0408d1f415507739add21056e970626753b6da",
+      "size": 2651
+    },
+    {
+      "path": "hive/verifier/engine.py",
+      "sha256": "a4a8d6ee5e45e972f357c8aa1c7e189b516efe01aa2f0eba38a4e8e2fa206016",
+      "size": 8861
+    },
+    {
+      "path": "hive/verifier/schema.py",
+      "sha256": "4df5b0f5eaa0a2fa2599c0d2522fa1d3e308d423f1195023fef9b4ff8b65f5a9",
+      "size": 5986
+    },
+    {
+      "path": "scripts/audit_core.py",
+      "sha256": "30ed957d32e0d11385a95d9a125af8485cee3344d71ab8addefe10130dd1d013",
+      "size": 9335
+    },
+    {
+      "path": "scripts/audit_metadata.py",
+      "sha256": "6d4f5dba24a716038cf57abbf158b3046b27c9757ffa16295646ad92d1492502",
+      "size": 8273
+    },
+    {
+      "path": "scripts/make_release.py",
+      "sha256": "639fc9dba3b7dbdec2e6501ead6ef1df98768e738c8c4aeaf099c7dac99eeb4c",
+      "size": 6919
+    },
+    {
+      "path": "scripts/run_audit.py",
+      "sha256": "6c4c5cdfa76a12b7d055868fbc06aae9c748c9636f89e62728a7ee02d8e40a2a",
+      "size": 6264
+    },
+    {
+      "path": "scripts/strip_metadata.py",
+      "sha256": "66d19f2f03e8340d2893efc60d29da9a9aed1945f77292262646e768da973d7e",
+      "size": 6672
+    },
+    {
+      "path": "scripts/tests/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "path": "scripts/tests/_bootstrap.py",
+      "sha256": "9620534ed692fc657bcc6c816e4b3447a5ed062aefbcfd8a8f212bf3c477472d",
+      "size": 433
+    },
+    {
+      "path": "scripts/tests/_fixtures.py",
+      "sha256": "36b5d6da3141a4305c9abc02b3ce6ec253902dcd08377e9318fa876d784edeb6",
+      "size": 4625
+    },
+    {
+      "path": "scripts/tests/test_audit_core.py",
+      "sha256": "6283e93355ec29a0795e62958f42d9e960bc7a1a2c5e10f7cd9d1801f2269747",
+      "size": 3591
+    },
+    {
+      "path": "scripts/tests/test_audit_metadata.py",
+      "sha256": "a603854bd36d2662c9ae741e144af6658da4ec9b8f7d65b703b2f00dc045889c",
+      "size": 4614
+    },
+    {
+      "path": "scripts/tests/test_strip_metadata.py",
+      "sha256": "181b2d6382a7dfb890f0a27bbd310b63162fa684a00c93bd88fdd334d7a5b6fc",
+      "size": 6409
+    }
+  ],
+  "bundle_hash": "1ec2030057b663d961703083150f61bcadfacb32490142942f48d199cb2d4012"
+}

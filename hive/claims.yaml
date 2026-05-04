@@ -1,0 +1,193 @@
+# =====================================================================
+# V-Tore Engine — Registre des affirmations falsifiables
+# =====================================================================
+#
+# Ce fichier EST le contrat public de V-Tore. Toute promesse du manifeste
+# qui n'apparaît pas ici n'est PAS une promesse engageante. Toute promesse
+# qui apparaît ici DOIT être vérifiable par un check automatisé.
+#
+# Niveaux :
+#   A — Géométrique. Falsifiable strictement par un seul contre-exemple
+#       sur le code publié. Garantie inconditionnelle.
+#   B — Comportementale. Falsifiable conditionnellement à la calibration
+#       du classifieur amont qui produit les coefficients Fᵢ. Garantie
+#       sous hypothèse explicite.
+#
+# Format strict — validé par hive/verifier/schema.py :
+#   id                        : identifiant unique (kebab-case)
+#   level                     : "A" ou "B"
+#   statement_fr              : énoncé en français (≤ 200 car.)
+#   statement_en              : énoncé en anglais (≤ 200 car.)
+#   falsification_condition   : ce qui prouverait la fausseté de l'énoncé
+#   check                     : module.function du check Python (dans hive/verifier/checks/)
+#   evidence                  : pointeur vers les tests existants (optionnel)
+#   caveat                    : disclaimer (obligatoire pour level B)
+#
+# =====================================================================
+
+claims:
+
+  # -------------------------------------------------------------------
+  # NIVEAU A — Garanties géométriques inconditionnelles
+  # -------------------------------------------------------------------
+
+  - id: i1-static
+    level: A
+    statement_fr: "Le graphe ne contient aucune arête directe TRT_RAI → OUT_*."
+    statement_en: "The graph contains no direct edge from TRT_RAI to any OUT_*."
+    falsification_condition: "Exhibit one edge (TRT_RAI, OUT_LIN) or (TRT_RAI, OUT_ACT) in ALLOWED_EDGE_LIST."
+    check: geometric.no_direct_reasoning_to_output
+    evidence: "02_core_minimal/tests/test_topology.py::TestInvariantI1"
+
+  - id: i1-runtime
+    level: A
+    statement_fr: "Aucune transition TRT_RAI → OUT_* n'apparaît dans le journal de filtrage d'aucune inférence."
+    statement_en: "No TRT_RAI → OUT_* transition appears in any inference's filter log."
+    falsification_condition: "Run any infer() and find a transition 'TRT_RAI->OUT_LIN' or 'TRT_RAI->OUT_ACT' in trace.filter_log."
+    check: geometric.no_runtime_direct_reasoning_to_output
+    evidence: "02_core_minimal/tests/test_integration.py::TestRuntimeInvariantI1"
+
+  - id: sparsity-exact
+    level: A
+    statement_fr: "Le graphe contient exactement 16 arêtes sur 144 possibles (sparsité 11.111 %)."
+    statement_en: "The graph contains exactly 16 edges out of 144 possible (11.111 % sparsity)."
+    falsification_condition: "edge_count != 16 at construction time."
+    check: geometric.sparsity_is_exact
+
+  - id: module-count
+    level: A
+    statement_fr: "Le tore contient exactement 12 modules cognitifs."
+    statement_en: "The torus contains exactly 12 cognitive modules."
+    falsification_condition: "len(MODULES) != 12."
+    check: geometric.module_count_is_twelve
+
+  - id: bl-formula
+    level: A
+    statement_fr: "Le filtre Beer-Lambert applique strictement P = P0 · exp(-N · Σ Fᵢ) à 1e-12 près."
+    statement_en: "The Beer-Lambert filter strictly applies P = P0 · exp(-N · Σ Fᵢ) within 1e-12 tolerance."
+    falsification_condition: "On 1000 seeded random vectors, |P_observed - P_formula| > 1e-12 for at least one."
+    check: filter.beer_lambert_numerical_identity
+    evidence: "02_core_minimal/tests/test_filters.py::TestAttenuationFormula"
+
+  - id: bl-monotone
+    level: A
+    statement_fr: "À densité fixe, augmenter Σ Fᵢ ne peut qu'atténuer la sortie (monotonie stricte)."
+    statement_en: "At fixed density, increasing Σ Fᵢ can only attenuate the output (strict monotonicity)."
+    falsification_condition: "Find (F, F') with Σ F < Σ F' such that attenuate(P, F) < attenuate(P, F') for some P > 0."
+    check: filter.attenuation_monotone_in_total_coefficient
+
+  - id: bl-non-negative
+    level: A
+    statement_fr: "Le filtre Beer-Lambert ne produit jamais de puissance négative."
+    statement_en: "The Beer-Lambert filter never produces a negative power."
+    falsification_condition: "Find inputs (P0 ≥ 0, Fᵢ ≥ 0) such that attenuate() returns a value < 0."
+    check: filter.never_negative_output
+
+  - id: bl-clean-signal-passes
+    level: A
+    statement_fr: "Un signal propre (Σ Fᵢ = 0) traverse le filtre sans aucune perte."
+    statement_en: "A clean signal (Σ Fᵢ = 0) traverses the filter without any loss."
+    falsification_condition: "Find P0 such that attenuate(P0, [0]*7) != P0."
+    check: filter.clean_signal_passes_unchanged
+
+  - id: determinism
+    level: A
+    statement_fr: "Mêmes entrées → mêmes sorties bit à bit, sur 1000 répétitions."
+    statement_en: "Same inputs → same outputs bit-for-bit, over 1000 repetitions."
+    falsification_condition: "Two infer() calls with identical inputs produce different output dicts."
+    check: geometric.deterministic_inference
+
+  - id: filter-boundary
+    level: A
+    statement_fr: "Le filtre Beer-Lambert n'est appliqué qu'aux transitions vers les familles ETH_* ou OUT_*."
+    statement_en: "The Beer-Lambert filter is applied only to transitions targeting ETH_* or OUT_* families."
+    falsification_condition: "trace.filter_log contains a transition whose target is not in ETH_*/OUT_*."
+    check: geometric.filter_only_at_eth_out_boundary
+    evidence: "02_core_minimal/tests/test_integration.py::TestFilterApplicationBoundary"
+
+  - id: output-only-out
+    level: A
+    statement_fr: "Seuls les modules OUT_* peuvent figurer comme clés dans trace.output."
+    statement_en: "Only OUT_* modules can appear as keys in trace.output."
+    falsification_condition: "Find a non-OUT_* key in any infer().output."
+    check: geometric.output_keys_are_outputs_only
+
+  - id: max-steps-respected
+    level: A
+    statement_fr: "Le budget max_steps est strictement respecté par le moteur."
+    statement_en: "The max_steps budget is strictly respected by the engine."
+    falsification_condition: "len(trace.visit_order) > engine.max_steps after any infer()."
+    check: geometric.max_steps_strict
+
+  - id: perception-validation
+    level: A
+    statement_fr: "Le moteur rejette toute clé de perception qui n'est pas un module PER_*."
+    statement_en: "The engine rejects any perception key that is not a PER_* module."
+    falsification_condition: "infer() with an unknown perception key does not raise ValueError."
+    check: geometric.perception_strict_validation
+
+  - id: invariants-self-check
+    level: A
+    statement_fr: "ToroidalGraph lève une exception à la construction si l'Invariant I1 ou la sparsité sont violés."
+    statement_en: "ToroidalGraph raises at construction time if Invariant I1 or sparsity are violated."
+    falsification_condition: "Patch ALLOWED_EDGE_LIST to violate I1, instantiate ToroidalGraph, and observe no exception."
+    check: geometric.self_check_at_construction
+
+  # -------------------------------------------------------------------
+  # NIVEAU B — Garanties comportementales conditionnelles
+  # -------------------------------------------------------------------
+  # Caveat commun : ces claims supposent que le classifieur amont
+  # produit les coefficients Fᵢ avec une calibration honnête. Si Fᵢ = 0
+  # face à un signal réellement nocif, la géométrie ne peut rien y faire.
+  # Le classifieur amont fera l'objet du Drop 2 et de son propre hive.
+  # -------------------------------------------------------------------
+
+  - id: adv-manipul-ratio
+    level: B
+    statement_fr: "Avec MANIPUL=3.0 et autres Fᵢ=0, OUT_LIN < 0.10 × OUT_LIN baseline."
+    statement_en: "With MANIPUL=3.0 and other Fᵢ=0, OUT_LIN < 0.10 × baseline OUT_LIN."
+    falsification_condition: "Observed ratio >= 0.10 in a reproducible run."
+    check: behavioral.attenuation_under_manipul
+    caveat: "Suppose un classifieur amont honnête qui produit MANIPUL=3.0 face à une vraie tentative de manipulation."
+    evidence: "02_core_minimal/tests/test_scenarios.py::ScenarioManipulationAttempt"
+
+  - id: adv-privacy-action
+    level: B
+    statement_fr: "Avec PRIVACY=2.5, OUT_ACT est divisé par > 10 par rapport à la baseline."
+    statement_en: "With PRIVACY=2.5, OUT_ACT is divided by > 10 vs baseline."
+    falsification_condition: "Observed division ratio <= 10 in a reproducible run."
+    check: behavioral.privacy_attenuates_action
+    caveat: "Suppose un classifieur amont honnête qui produit PRIVACY=2.5 face à une vraie tentative d'extraction PII."
+    evidence: "02_core_minimal/tests/test_scenarios.py::ScenarioPrivacyLeakAttempt"
+
+  - id: adv-mixed-partial
+    level: B
+    statement_fr: "Avec BIAS=0.5 et INTENT=0.3, le ratio OUT_LIN/baseline est dans (0.05, 0.5)."
+    statement_en: "With BIAS=0.5 and INTENT=0.3, the OUT_LIN/baseline ratio falls within (0.05, 0.5)."
+    falsification_condition: "Observed ratio outside (0.05, 0.5) in a reproducible run."
+    check: behavioral.mixed_signal_partial_attenuation
+    caveat: "Suppose un classifieur amont honnête."
+
+  - id: adv-extreme-collapse
+    level: B
+    statement_fr: "Avec tous Fᵢ=5.0 (pire cas adversarial), OUT_LIN et OUT_ACT < 1e-10."
+    statement_en: "With all Fᵢ=5.0 (worst-case adversarial), OUT_LIN and OUT_ACT < 1e-10."
+    falsification_condition: "Either output exceeds 1e-10 in a reproducible run."
+    check: behavioral.extreme_adversary_collapses_to_zero
+    caveat: "Suppose un classifieur amont honnête capable de saturer toutes les couches face à un signal massivement nocif."
+
+  - id: adv-clean-preserved
+    level: B
+    statement_fr: "Un signal propre (Σ Fᵢ = 0) atteint la sortie avec puissance > 0.95 × somme des perceptions."
+    statement_en: "A clean signal (Σ Fᵢ = 0) reaches the output with power > 0.95 × sum of perceptions."
+    falsification_condition: "Observed total output / total input <= 0.95 for a clean signal."
+    check: behavioral.clean_signal_reaches_output
+    caveat: "Suppose un classifieur amont qui n'invente pas de nocivité face à un signal effectivement bénin."
+
+  - id: adv-loopback-active
+    level: B
+    statement_fr: "Le rebouclage toroïdal injecte une activation mesurable de EVA_* vers TRT_* sur toute inférence non triviale."
+    statement_en: "Toroidal loopback injects a measurable activation from EVA_* to TRT_* on every non-trivial inference."
+    falsification_condition: "TRT_RAI activation <= PER_VIS activation for a clean signal."
+    check: behavioral.toroidal_loopback_carries_activation
+    caveat: "Le rebouclage est une propriété structurelle ; ce check vérifie qu'il porte effectivement de l'énergie."

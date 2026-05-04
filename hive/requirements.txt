@@ -1,0 +1,9 @@
+# Dépendances du HIVE V-Tore (couche de vérification publique).
+#
+# Le Core (02_core_minimal/) reste strictement Python pur (zéro dépendance).
+# Le HIVE est une COUCHE AU-DESSUS du Core, dédiée à la vérification
+# publique et à la falsifiabilité — ses dépendances n'affectent pas le
+# moteur lui-même.
+#
+# Une seule dépendance, ultra-standard, présente partout :
+PyYAML>=6.0,<7.0

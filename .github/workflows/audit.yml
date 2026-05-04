@@ -1,0 +1,158 @@
+name: V-Tore — Audit & Tests & HIVE
+
+# Pipeline d'intégration continue du Drop 1 + Drop 2.
+# Exécute, sur chaque push et chaque PR :
+#   1. Audit Core (sections A.1, A.2, A.4 du checklist)
+#   2. Audit métadonnées personnelles (section B.1)
+#   3. Suite de tests Core (86 tests)
+#   4. Suite de tests des scripts d'audit (28 tests)
+#   5. Suite de tests Classifier Drop 2 (170 tests : interface, heuristic, pipeline, HIVE)
+#   6. HIVE Drop 1 — verifier (20 claims) + adversarial battery (20 cas)
+#   7. Replay manifest — vérification cyclique des hashes
+#   8. HIVE Drop 2 — verifier (22 claims) + adversarial battery (20 cas)
+#
+# Toute violation bloque la fusion. Aucun bypass autorisé.
+
+on:
+  push:
+    branches: [main, drop-*]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  audit-and-test:
+    name: Audit + Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Verify Python version
+        run: python --version
+
+      # --- Étage 1 : audit Core (A.1, A.2, A.4) -------------------------
+      - name: Audit Core (A.1 imports / A.2 perf / A.4 invariants)
+        run: python scripts/audit_core.py
+
+      # --- Étage 2 : audit métadonnées (B.1) ----------------------------
+      - name: Audit métadonnées personnelles (B.1)
+        run: python scripts/audit_metadata.py
+
+      # --- Étage 3 : tests Core -----------------------------------------
+      - name: Tests Core (topology / filters / engine / scenarios)
+        working-directory: 02_core_minimal
+        run: python -m unittest discover -s tests -t . -v
+
+      # --- Étage 4 : tests des scripts d'audit --------------------------
+      - name: Tests scripts d'audit
+        working-directory: scripts
+        run: python -m unittest discover -s tests -t . -v
+
+      # --- Étage 5 : tests Classifier Drop 2 (interface, heuristic, pipeline, HIVE) ---
+      - name: Tests Classifier Drop 2 (interface / heuristic / pipeline / HIVE)
+        run: python -m unittest discover -s 04_classifier
+
+      # --- Étage 6 : orchestrateur global (sanité finale) ---------------
+      - name: Orchestrateur d'audit complet (sanité)
+        run: python scripts/run_audit.py --quiet
+
+  # ---------------------------------------------------------------
+  # JOB 2 — HIVE : verifier + adversarial battery
+  # ---------------------------------------------------------------
+  hive:
+    name: HIVE — verifier + adversarial (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install hive dependencies
+        run: pip install -r hive/requirements.txt
+
+      - name: Verifier — toutes les claims
+        run: python -m hive.verifier.engine
+
+      - name: Adversarial battery
+        run: python -m hive.adversarial.runner
+
+      - name: Build manifest (sanité — pas commité)
+        run: |
+          python -m hive.replay.build_manifest \
+            --drop ci-${{ github.sha }} \
+            --output /tmp/manifest_ci.json
+
+      - name: Verify release (le bundle correspond à son propre manifest)
+        run: python -m hive.replay.verify_release --manifest /tmp/manifest_ci.json
+
+  # ---------------------------------------------------------------
+  # JOB 3 — HIVE Drop 2 : verifier + adversarial battery (Classifier)
+  # ---------------------------------------------------------------
+  hive-drop2:
+    name: HIVE Drop 2 — Classifier verifier + adversarial (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install hive dependencies (PyYAML — partagé Drop 1 / Drop 2)
+        run: pip install -r hive/requirements.txt
+
+      - name: Verifier Drop 2 — toutes les claims du Classifier (22)
+        run: python3 04_classifier/hive/run_verifier.py
+
+      - name: Adversarial battery Drop 2 — Classifier (20 cas)
+        run: python3 04_classifier/hive/run_adversarial.py
+
+      - name: Tests HIVE Drop 2 (120 tests)
+        run: python -m unittest discover -s 04_classifier/hive/tests -t 04_classifier/hive
+
+  # ---------------------------------------------------------------
+  # JOB 4 — Périmètre du dépôt
+  # ---------------------------------------------------------------
+  scope-check:
+    name: Vérification du périmètre du dépôt
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Liste des fichiers hors zones autorisées
+        run: |
+          set -euo pipefail
+          ALLOWED='^(\.github/|01_manifesto/|02_core_minimal/|03_licensing/|04_classifier/|hive/|scripts/|checklist_audit/|checklist_audit\.md$|README\.md$|HIVE\.md$|\.gitignore$)'
+          unexpected=$(git ls-files | grep -vE "$ALLOWED" || true)
+          if [ -n "$unexpected" ]; then
+            echo "Fichiers hors zones autorisées :"
+            echo "$unexpected"
+            exit 1
+          fi
+          echo "OK — tous les fichiers sont dans les zones documentées."

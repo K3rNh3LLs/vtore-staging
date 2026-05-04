@@ -1,0 +1,31 @@
+# --- Caches Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Environnements virtuels ---
+.venv/
+venv/
+env/
+.env
+
+# --- Outils éditeur / OS ---
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# --- Artefacts de release transitoires ---
+# Les manifest.json et REPORT.md dans hive/ et 04_classifier/hive/ SONT versionnés
+# (ils sont la trace publique du Drop). Les rapports JSON ad-hoc, eux, ne le sont pas.
+*.report.json
+/tmp/
