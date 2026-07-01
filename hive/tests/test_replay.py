@@ -132,8 +132,8 @@ class TestRealRepository(unittest.TestCase):
     """Le dépôt réel doit être consistant : son manifest doit se vérifier lui-même."""
 
     def test_real_repo_self_consistent(self):
-        repo_root = pathlib.Path("path/to/vtore-staging")
-        if not repo_root.is_dir():
+        repo_root = pathlib.Path(__file__).resolve().parents[2]
+        if not (repo_root / ".git").is_dir():
             self.skipTest("Repo path absent (test environnement-spécifique).")
         mf = build_manifest(repo_root, drop_label="self-check",
                             generated_at=datetime.datetime(2026, 5, 2))
