@@ -11,24 +11,38 @@ métadonnées personnelles détectées par `audit_metadata.py` :
       réécrits avec `<redacted-user>` à la place du nom d'utilisateur ;
     - les handles sociaux sont remplacés par `<redacted-handle>`.
 
-Le script ne touche **jamais** :
-    - les fichiers binaires (PDF, PNG, .so…) — ils nécessitent un
-      traitement externe (`exiftool`, `pdftk`, etc.) qui sera intégré
-      dans un Drop ultérieur. Ces fichiers sont **listés** en sortie.
-    - le script d'audit ni le présent script (qui contiennent les
-      patterns par construction).
+Fichiers binaires (PDF, PNG, .so…) :
+    - leurs métadonnées sont nettoyées via un outil externe, dans
+      l'ordre de préférence `exiftool` (générique) puis `pdftk` (PDF
+      uniquement, en repli) — voir `strip_binary_file()` ;
+    - si aucun des deux outils n'est disponible, OU si le nettoyage
+      d'un binaire donné échoue, le script refuse la release : ces
+      fichiers sont fail-closed, JAMAIS distribués tels quels avec
+      leurs métadonnées d'origine. `main()` retourne alors un code de
+      sortie non nul.
+    - le script d'audit ni le présent script ne sont jamais touchés
+      (ils contiennent les patterns par construction).
 
 Modes :
-    --dry-run  (par défaut) → affiche ce qui serait modifié.
-    --apply               → écrit réellement les modifications.
+    --dry-run  (par défaut) → affiche ce qui serait modifié (les
+                               binaires ne sont jamais exécutés/écrits
+                               en dry-run ; seule la disponibilité des
+                               outils externes est vérifiée).
+    --apply               → écrit réellement les modifications et
+                             exécute réellement exiftool/pdftk.
 
-Code de sortie : toujours 0, sauf erreur d'I/O.
+Code de sortie :
+    0  → tout est propre (texte réécrit, binaires nettoyés avec succès).
+    1  → au moins un binaire n'a pas pu être anonymisé (fail-closed) :
+         release refusée.
 """
 
 from __future__ import annotations
 
 import argparse
 import pathlib
+import shutil
+import subprocess
 import sys
 from dataclasses import dataclass, field
 from typing import Callable, List, Pattern, Tuple
@@ -89,6 +103,84 @@ REPLACERS: tuple[tuple[Pattern[str], Callable[[object], str]], ...] = (
 
 
 # ---------------------------------------------------------------------------
+# Anonymisation des binaires (exiftool / pdftk)
+# ---------------------------------------------------------------------------
+
+def _run_exiftool(path: pathlib.Path) -> bool:
+    """Tente `exiftool -all= -overwrite_original <path>`. True si succès."""
+    exiftool = shutil.which("exiftool")
+    if not exiftool:
+        return False
+    try:
+        result = subprocess.run(
+            [exiftool, "-q", "-q", "-all=", "-overwrite_original", str(path)],
+            capture_output=True,
+        )
+    except OSError:
+        return False
+    return result.returncode == 0
+
+
+def _run_pdftk(path: pathlib.Path) -> bool:
+    """Repli pour les PDF quand exiftool est absent : vide le dictionnaire
+    Info via `pdftk <in> update_info <empty> output <out>`. True si succès."""
+    if path.suffix.lower() != ".pdf":
+        return False
+    pdftk = shutil.which("pdftk")
+    if not pdftk:
+        return False
+    tmp_out = path.with_name(path.name + ".stripped.tmp")
+    tmp_info = path.with_name(path.name + ".emptyinfo.tmp")
+    try:
+        tmp_info.write_text("", encoding="utf-8")
+        result = subprocess.run(
+            [pdftk, str(path), "update_info", str(tmp_info), "output", str(tmp_out)],
+            capture_output=True,
+        )
+        if result.returncode != 0 or not tmp_out.exists():
+            return False
+        tmp_out.replace(path)
+        return True
+    except OSError:
+        return False
+    finally:
+        tmp_info.unlink(missing_ok=True)
+        tmp_out.unlink(missing_ok=True)
+
+
+def _binary_tool_available(path: pathlib.Path) -> bool:
+    """Dry-run uniquement : indique si un outil *capable de traiter ce
+    fichier* est présent, sans rien exécuter ni écrire."""
+    if shutil.which("exiftool"):
+        return True
+    if path.suffix.lower() == ".pdf" and shutil.which("pdftk"):
+        return True
+    return False
+
+
+def strip_binary_file(path: pathlib.Path, *, apply: bool) -> bool:
+    """Nettoie les métadonnées d'un fichier binaire.
+
+    En mode --apply : exécute réellement exiftool (prioritaire) puis pdftk
+    (repli, PDF uniquement) et renvoie True seulement en cas de succès
+    avéré. En dry-run : ne modifie/exécute rien, se contente de signaler
+    si un outil capable de traiter ce fichier est disponible.
+
+    Renvoie False si aucun outil n'est disponible ou si le nettoyage a
+    échoué — l'appelant DOIT alors traiter ce binaire comme non
+    anonymisable et refuser la release (fail-closed), jamais le
+    distribuer tel quel.
+    """
+    if not apply:
+        return _binary_tool_available(path)
+    if _run_exiftool(path):
+        return True
+    if _run_pdftk(path):
+        return True
+    return False
+
+
+# ---------------------------------------------------------------------------
 # Modèle de rapport
 # ---------------------------------------------------------------------------
 
@@ -96,6 +188,8 @@ REPLACERS: tuple[tuple[Pattern[str], Callable[[object], str]], ...] = (
 class StripReport:
     text_files_modified: List[pathlib.Path] = field(default_factory=list)
     binary_files_listed: List[pathlib.Path] = field(default_factory=list)
+    binary_files_stripped: List[pathlib.Path] = field(default_factory=list)
+    binary_files_failed: List[pathlib.Path] = field(default_factory=list)
     files_unchanged: int = 0
 
 
@@ -147,6 +241,10 @@ def run(root: pathlib.Path, *, apply: bool) -> StripReport:
             continue
         if path.suffix.lower() in BINARY_EXTENSIONS or _looks_binary(path):
             report.binary_files_listed.append(path)
+            if strip_binary_file(path, apply=apply):
+                report.binary_files_stripped.append(path)
+            else:
+                report.binary_files_failed.append(path)
             continue
         process_file(path, apply=apply, report=report)
 
@@ -184,19 +282,33 @@ def main(argv: list[str] | None = None) -> int:
     print(f"   fichiers texte modifiés : {len(report.text_files_modified)}")
     print(f"   fichiers inchangés      : {report.files_unchanged}")
     print(f"   binaires listés         : {len(report.binary_files_listed)}")
+    print(f"   binaires anonymisés     : {len(report.binary_files_stripped)}")
+    print(f"   binaires NON anonymisés : {len(report.binary_files_failed)}")
 
     if report.text_files_modified:
         print("\n--- Fichiers texte affectés ---")
         for p in report.text_files_modified:
             print(f"  {'(modifié)' if args.apply else '(serait modifié)'} {p}")
 
-    if report.binary_files_listed:
-        print("\n--- Binaires nécessitant un traitement externe ---")
-        for p in report.binary_files_listed:
-            print(f"  {p}  →  utilisez exiftool, pdftk, etc.")
+    if report.binary_files_stripped:
+        label = "(nettoyé)" if args.apply else "(exiftool/pdftk disponible — serait nettoyé)"
+        print("\n--- Binaires anonymisés via exiftool/pdftk ---")
+        for p in report.binary_files_stripped:
+            print(f"  {label} {p}")
+
+    if report.binary_files_failed:
+        print("\n--- ÉCHEC : binaires NON anonymisables (fail-closed) ---")
+        for p in report.binary_files_failed:
+            print(f"  {p}  →  exiftool/pdftk absents ou échec du nettoyage. "
+                  f"Installez exiftool (ou pdftk pour les PDF) et relancez.")
 
     if not args.apply and report.text_files_modified:
         print("\nDry-run : relancer avec --apply pour écrire les changements.")
+
+    if report.binary_files_failed:
+        print("\nÉCHEC — binaires non anonymisés détectés : release refusée "
+              "(fail-closed). Ne PAS distribuer ces fichiers tels quels.")
+        return 1
 
     return 0
 

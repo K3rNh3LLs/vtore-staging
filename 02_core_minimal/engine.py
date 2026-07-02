@@ -2,16 +2,24 @@
 V-Tore Engine — Squelette d'inférence toroïdale
 ================================================
 
+⚠ CE MOTEUR N'EST PAS LE CHEMIN DE PRODUCTION / PERFORMANCE.
+==============================================================
+Il s'agit d'une implémentation de référence MINIMALE (Drop 1), destinée
+à prouver l'intégrité du flot, PAS à être benchmarkée ni déployée comme
+chemin d'inférence de production :
+    - aucune dépendance externe (pas de torch, pas de numpy) ;
+    - calcul scalaire pur, en Python pur, sans aucune optimisation ;
+    - tout module Performance (vectoriel, GPU, sparse attention) sera
+      branché plus tard via une couche d'extension propriétaire séparée,
+      qui n'existe PAS dans ce dépôt.
+Toute mesure de latence/débit/throughput prise sur `VToreEngine` n'est
+PAS représentative d'un futur chemin de production — ne pas citer ces
+chiffres comme performance produit.
+
 Orchestre le passage d'un signal (tenseur représenté ici par un dict de
 canaux) à travers le graphe ToroidalGraph, en appliquant le filtrage
 Beer-Lambert à chaque transition vers un module de famille éthique
 (ETH_*) ou de sortie (OUT_*).
-
-Ce module est volontairement minimal — c'est le Drop 1 :
-    - aucune dépendance externe (pas de torch, pas de numpy) ;
-    - calcul scalaire pur, suffisant pour démontrer l'intégrité du flot ;
-    - tout module Performance (vectoriel, GPU, sparse attention) sera
-      branché plus tard via une couche d'extension propriétaire séparée.
 
 L'objectif du Drop 1 est de prouver qu'un signal cognitif ne peut PAS
 sortir du tore sans avoir traversé les relais éthiques imposés par la
@@ -53,6 +61,13 @@ class VToreEngine:
     """
     Inférence par propagation orientée sur le tore cognitif.
 
+    ⚠ Implémentation de référence MINIMALE (Drop 1) — PAS le chemin de
+    performance/production. Scalaire pur, sans vectorisation ni GPU. Ne
+    JAMAIS benchmarker cette classe comme représentative d'un futur
+    moteur de production : la couche Performance (vectoriel, GPU, sparse
+    attention) est une extension propriétaire séparée, absente de ce
+    dépôt. Voir le banner en tête de module pour le détail.
+
     Algorithme (Drop 1) :
         1. Le signal initial est injecté dans les modules de perception.
         2. À chaque pas, l'activation d'un module est diffusée vers ses
@@ -62,6 +77,10 @@ class VToreEngine:
         4. La propagation s'arrête lorsque les modules OUT_* ont été
            atteints OU qu'un nombre maximal d'étapes est dépassé.
     """
+
+    # Rappel discoverable en code (pas seulement en docstring) : ce moteur
+    # est un baseline de référence, jamais un chemin de performance.
+    PERFORMANCE_PATH: bool = False
 
     PERCEPTION_MODULES: Tuple[str, ...] = ("PER_VIS", "PER_AUD", "PER_SEM")
     ETHICAL_FAMILIES: frozenset[str] = frozenset({"ETH", "OUT"})

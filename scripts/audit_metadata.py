@@ -25,6 +25,7 @@ Le script ignore :
 from __future__ import annotations
 
 import argparse
+import os
 import pathlib
 import re
 import sys
@@ -56,18 +57,31 @@ PATTERNS: tuple[tuple[str, Pattern[str]], ...] = (
     ("social_handle", SOCIAL_HANDLE_RE),
 )
 
+# Nom de la variable d'environnement permettant d'ajouter, au cas par cas et
+# SANS jamais l'écrire en dur dans la source, une ou plusieurs adresses
+# e-mail à ignorer (liste séparée par des virgules). Historiquement une
+# adresse e-mail personnelle était hardcodée ici — c'était une fuite
+# potentielle dans l'outil censé les détecter. Corrigé : plus aucun e-mail
+# personnel dans le code ; à défaut de variable définie, la whitelist des
+# e-mails est VIDE.
+WHITELIST_EMAIL_ENV_VAR = "VTORE_AUDIT_WHITELIST_EMAIL"
+
+
+def _env_whitelisted_emails() -> frozenset[str]:
+    raw = os.environ.get(WHITELIST_EMAIL_ENV_VAR, "")
+    return frozenset(e.strip() for e in raw.split(",") if e.strip())
+
+
 # Whitelist d'occurrences manifestement non personnelles (exemples,
-# placeholders documentaires…) ET de l'identité publique assumée de l'auteur
-# du Drop, qui signe en son nom propre (cf. checklist_audit.md §B.2).
-# Restée volontairement minimale.
+# placeholders documentaires…). Restée volontairement minimale et NE
+# contient plus aucune adresse e-mail personnelle : ces dernières doivent
+# être fournies, si besoin, via VTORE_AUDIT_WHITELIST_EMAIL.
 WHITELIST_LITERALS: frozenset[str] = frozenset({
     "noreply@anthropic.com",
     "C:\\Users\\<nom>\\",
     "/home/<prenom>/",
     "/home/<user>/",
-    # --- Identité publique assumée de l'auteur ---
-    "berthelotte.d@gmail.com",
-})
+}) | _env_whitelisted_emails()
 
 # Domaines réservés à la documentation par la RFC 2606. Toute adresse
 # e-mail utilisant ces domaines est considérée comme un exemple et
