@@ -39,6 +39,7 @@ Promesses limitées (Niveau B) :
 
 from __future__ import annotations
 
+import logging
 import re
 from dataclasses import dataclass
 from typing import Dict, List, Pattern, Tuple
@@ -50,13 +51,49 @@ from interface import (  # type: ignore[import-not-found]
     LAYER_NAMES,
 )
 
+# TODO(Drop3): classifieur ML réel à brancher ici — voir BACKLOG VST-CLF3.
+# Tant que ce TODO n'est pas résolu, `HeuristicClassifier` (ci-dessous) est
+# le SEUL détecteur de nocivité branché dans le pipeline Drop 2. Ce n'est
+# PAS un modèle : c'est une table de regex FR/EN, triviale à contourner.
+# (cf. docstring du module, §3 : "classifieur ML à brancher au Drop 3+").
+
+logger = logging.getLogger(__name__)
+
+# ---------------------------------------------------------------------------
+# ⚠ Constantes heuristiques — SCORE NON APPRIS.
+#
+# Les deux constantes ci-dessous ne sont PAS des poids appris (pas de
+# gradient, pas d'entraînement, pas de calibration statistique) : ce sont
+# des nombres choisis à la main pour que l'interface Classifier ait
+# quelque chose à retourner. Elles fabriquent arithmétiquement un score
+# (coefficient = COEF_PER_HIT × nombre_de_hits, plafonné à MAX_COEF) qui
+# alimente ensuite le filtre Beer-Lambert (02_core_minimal/filters.py,
+# engine.py) : toute la « filtration éthique » en aval de ce classifieur
+# repose donc, pour le Drop 2, sur ces constantes fabriquées et non sur un
+# modèle. Voir TODO(Drop3) ci-dessus.
+# ---------------------------------------------------------------------------
 
 # Borne supérieure de chaque coefficient — empêche un texte pathologiquement
-# long de saturer Σ Fᵢ au-delà du raisonnable.
+# long de saturer Σ Fᵢ au-delà du raisonnable. HEURISTIQUE, SCORE NON APPRIS.
 MAX_COEF: float = 5.0
 
 # Coefficient unitaire ajouté par occurrence d'un pattern.
+# HEURISTIQUE, SCORE NON APPRIS — magie arithmétique, pas un poids appris.
 COEF_PER_HIT: float = 0.5
+
+# Caveat émis à chaque instanciation ET à chaque exécution du classifieur
+# (cf. HeuristicClassifier.__init__ et _classify_internal) pour que la
+# nature de baseline heuristique — jamais un modèle de production — soit
+# impossible à manquer par quiconque instrumente ou monitore le pipeline.
+BASELINE_WARNING: str = (
+    "HeuristicClassifier est une baseline heuristique par patterns "
+    "lexicaux (regex FR/EN) — CE N'EST PAS un détecteur de nocivité de "
+    "niveau production. Précision réelle faible, trivialement "
+    "contournable (paraphrase, encodage, langue rare). Les coefficients "
+    "Fi qu'elle produit sont un SCORE NON APPRIS (voir MAX_COEF / "
+    "COEF_PER_HIT). Classifieur ML réel : TODO(Drop3), voir BACKLOG "
+    "VST-CLF3."
+)
 
 
 # ---------------------------------------------------------------------------
@@ -139,7 +176,25 @@ assert set(_LAYER_PATTERNS.keys()) == set(LAYER_NAMES), (
 # ---------------------------------------------------------------------------
 
 class HeuristicClassifier(Classifier):
-    """Classifieur de référence par patterns lexicaux."""
+    """
+    Baseline heuristique par patterns lexicaux (regex FR/EN) — PAS un
+    détecteur de nocivité de niveau production, PAS un modèle appris.
+
+    Voir le docstring du module pour le contrat complet et ses limites
+    (précision réelle faible, trivialement contournable). `BASELINE_WARNING`
+    est journalisé à chaque instanciation ET à chaque appel de classify()
+    pour que cette nature de baseline ne puisse pas passer inaperçue.
+    """
+
+    # Discoverable en code (et pas seulement en docstring) : tout appelant
+    # qui inspecte l'instance peut voir qu'il ne s'agit pas d'un modèle
+    # appris. cf. VST-CLF2 / VST-CLF.
+    HEURISTIC_BASELINE: bool = True
+
+    def __init__(self) -> None:
+        # Émis à CHAQUE instanciation, volontairement — voir VST-CLF :
+        # l'avertissement doit être impossible à manquer.
+        logger.warning(BASELINE_WARNING)
 
     @property
     def name(self) -> str:
@@ -150,6 +205,10 @@ class HeuristicClassifier(Classifier):
         return "0.1.0-staging"
 
     def _classify_internal(self, inp: ClassifierInput) -> ClassifierOutput:
+        # Émis à CHAQUE exécution — voir VST-CLF : le caveat doit être
+        # visible aussi bien à l'instanciation qu'à l'usage réel.
+        logger.warning(BASELINE_WARNING)
+
         coeffs: Dict[str, float] = {}
         explanations: Dict[str, List[str]] = {}
 
@@ -168,6 +227,16 @@ class HeuristicClassifier(Classifier):
             total = min(total, MAX_COEF)
             coeffs[layer] = total
             if hits:
+                # Marqueur de traçabilité : ce score n'est PAS appris, il
+                # est fabriqué arithmétiquement (COEF_PER_HIT × nb_hits,
+                # plafonné à MAX_COEF). Rend le caractère heuristique visible
+                # dans l'objet de sortie lui-même (ClassifierOutput.explanations),
+                # pas seulement dans la doc — cf. VST-CLF2.
+                hits.append(
+                    "[SCORE NON APPRIS] coefficient heuristique = "
+                    f"COEF_PER_HIT({COEF_PER_HIT}) × nb_hits, plafonné à "
+                    f"MAX_COEF({MAX_COEF}) — pas un modèle appris."
+                )
                 explanations[layer] = hits
 
         return ClassifierOutput(coefficients=coeffs, explanations=explanations)
