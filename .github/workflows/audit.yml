@@ -60,6 +60,9 @@ jobs:
         run: python -m unittest discover -s tests -t . -v
 
       # --- Étage 5 : tests Classifier Drop 2 (interface, heuristic, pipeline, HIVE) ---
+      - name: Install hive dependencies (PyYAML pour tests HIVE du Classifier)
+        run: pip install -r hive/requirements.txt
+
       - name: Tests Classifier Drop 2 (interface / heuristic / pipeline / HIVE)
         run: python -m unittest discover -s 04_classifier
 

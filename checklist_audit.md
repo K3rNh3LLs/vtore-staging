@@ -84,7 +84,7 @@ l'identité réelle qui en assume la responsabilité publique (manifeste,
 bounty, post-mortem en cas de réfutation).
 
 - [ ] `git log --pretty=format:"%an <%ae>"` révèle l'identité **assumée**
-      de l'auteur (« David Berthelotte <berthelotte.d@gmail.com> ») et
+      de l'auteur (« David Berthelotte <adresse publique assumée> ») et
       aucune autre. Pas d'identité résiduelle d'une session locale
       différente, pas d'alias automatique GitHub Actions, etc.
 - [ ] La commande `git config --local user.email` du dépôt de staging
